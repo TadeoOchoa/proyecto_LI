@@ -1,0 +1,113 @@
+{% extends 'app_motos_club/base.html' %}
+{% block title %}Editar Socio — Rocky Point Riders MC{% endblock %}
+
+{% block content %}
+<div class="form-page-header">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'admin_panel' %}" style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem;">
+                <i class="bi bi-arrow-left me-1"></i>Admin Panel
+            </a>
+            <span style="color: var(--dark-4);">/</span>
+            <h1 class="section-title mb-0" style="font-size: 1.5rem;">Editar Socio: {{ usuario.get_full_name }}</h1>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <form method="POST" id="editarUsuarioAdminForm">
+        {% csrf_token %}
+        
+        {% if user_form.errors or perfil_form.errors %}
+        <div class="alert alert-danger">
+            <strong>Por favor corrige los siguientes errores:</strong><br>
+            {{ user_form.errors }}
+            {{ perfil_form.errors }}
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <!-- ── Columna Principal ── -->
+            <div class="col-lg-6">
+                <!-- Datos Básicos del Usuario -->
+                <div class="form-section-card h-100">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-person-fill"></i></div>
+                        <div>
+                            <h6>Datos de la Cuenta</h6>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Información básica</span>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ user_form.first_name.label }}</label>
+                                {{ user_form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ user_form.last_name.label }}</label>
+                                {{ user_form.last_name }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">{{ user_form.email.label }}</label>
+                                {{ user_form.email }}
+                            </div>
+                            
+                            <div class="col-12 mt-4">
+                                <a href="{% url 'restablecer_password' usuario.pk %}" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-key-fill me-2"></i>Restablecer Contraseña (rockypoint123)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Sidebar ── -->
+            <div class="col-lg-6">
+                <!-- Membresía -->
+                <div class="form-section-card h-100">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-award-fill"></i></div>
+                        <div>
+                            <h6>Gestión de Membresía</h6>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Exclusivo para administración</span>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        {% if perfil %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ perfil_form.numero_socio.label }}</label>
+                            {{ perfil_form.numero_socio }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ perfil_form.categoria.label }}</label>
+                            {{ perfil_form.categoria }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ perfil_form.estado_membresia.label }}</label>
+                            {{ perfil_form.estado_membresia }}
+                        </div>
+                        <div class="form-check mt-4 mb-4">
+                            {{ perfil_form.cuota_pagada }}
+                            <label class="form-check-label" for="{{ perfil_form.cuota_pagada.id_for_label }}" style="color: #BBB; font-size: 0.9rem;">
+                                {{ perfil_form.cuota_pagada.label }}
+                            </label>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            El usuario aún no ha creado su perfil de motociclista. No se puede asignar membresía.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 mt-4 text-end">
+                <a href="{% url 'admin_panel' %}" class="btn btn-outline-gold me-2">Cancelar</a>
+                <button type="submit" class="btn btn-gold px-4"><i class="bi bi-save me-2"></i>Guardar Cambios</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,566 @@
+{% extends 'app_motos_club/base.html' %}
+{% block title %}{{ titulo }} — Rocky Point Riders MC{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-page-header {
+        background: linear-gradient(135deg, var(--dark-2), rgba(139,105,20,0.12));
+        border-bottom: 2px solid var(--gold-dark);
+        padding: 1.8rem 0;
+    }
+
+    .form-section-card {
+        background: var(--dark-3);
+        border: 1px solid var(--dark-4);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-section-header {
+        background: linear-gradient(135deg, var(--dark-4), rgba(139,105,20,0.15));
+        border-bottom: 1px solid rgba(201,168,76,0.2);
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    .form-section-header .section-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: rgba(201,168,76,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: var(--gold);
+    }
+
+    .form-section-header h6 {
+        font-family: 'OldeEnglish', 'Pirata One', serif;
+        font-weight: 700;
+        color: var(--gold);
+        margin: 0;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+
+    .form-section-body { padding: 1.5rem; }
+
+    .form-floating-gold label { color: #888; font-size: 0.85rem; }
+
+    .required-dot::after {
+        content: ' *';
+        color: #E74C3C;
+        font-size: 0.8rem;
+    }
+
+    .progress-bar-rpr {
+        height: 4px;
+        background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+        border-radius: 2px;
+        transition: width 0.4s ease;
+    }
+
+    .form-steps {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-step-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--dark-4);
+        transition: all 0.3s;
+    }
+    .form-step-dot.done { background: var(--gold); }
+
+    .btn-submit-form {
+        background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+        color: var(--dark);
+        border: none;
+        border-radius: 10px;
+        padding: 0.9rem 2.5rem;
+        font-weight: 800;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-submit-form:hover {
+        background: linear-gradient(135deg, var(--gold), var(--gold-light));
+        color: var(--dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(201,168,76,0.4);
+    }
+
+    .helptext { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.3rem 0 0;
+    }
+    .errorlist li {
+        color: #E74C3C;
+        font-size: 0.78rem;
+    }
+    .errorlist li::before { content: '⚠ '; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-page-header">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'dashboard' %}" style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem;">
+                <i class="bi bi-arrow-left me-1"></i>Dashboard
+            </a>
+            <span style="color: var(--dark-4);">/</span>
+            <h1 class="section-title mb-0" style="font-size: 1.5rem;">{{ titulo }}</h1>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <form method="POST" enctype="multipart/form-data" id="perfilForm" novalidate>
+        {% csrf_token %}
+
+        {% if user_form.errors or perfil_form.errors %}
+        <div class="alert alert-danger">
+            <strong>Por favor corrige los siguientes errores:</strong><br>
+            {{ user_form.errors }}
+            {{ perfil_form.errors }}
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <!-- ── Columna Principal ── -->
+            <div class="col-lg-8">
+
+                <!-- Datos del Usuario -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-person-fill"></i></div>
+                        <div>
+                            <h6>Datos de la Cuenta</h6>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Nombre y contacto</span>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            {% for field in user_form %}
+                            <div class="col-md-{% if forloop.last %}12{% else %}6{% endif %}">
+                                <label class="form-label required-dot">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos Personales -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-card-list"></i></div>
+                        <div>
+                            <h6>Datos Personales</h6>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Información del motociclista</span>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.documento_identidad.label }}</label>
+                                {{ perfil_form.documento_identidad }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.sexo.label }}</label>
+                                {{ perfil_form.sexo }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-dot">{{ perfil_form.fecha_nacimiento.label }}</label>
+                                {{ perfil_form.fecha_nacimiento }}
+                                {% if perfil_form.fecha_nacimiento.errors %}<ul class="errorlist">{% for e in perfil_form.fecha_nacimiento.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.curp.label }}</label>
+                                {{ perfil_form.curp }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.lugar_nacimiento.label }}</label>
+                                {{ perfil_form.lugar_nacimiento }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.pais_nacimiento.label }}</label>
+                                {{ perfil_form.pais_nacimiento }}
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">{{ perfil_form.foto.label }}</label>
+                                {{ perfil_form.foto }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dirección -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-house-fill"></i></div>
+                        <div>
+                            <h6>Contacto y Residencia</h6>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label required-dot">{{ perfil_form.telefono.label }}</label>
+                                {{ perfil_form.telefono }}
+                                {% if perfil_form.telefono.errors %}<ul class="errorlist">{% for e in perfil_form.telefono.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ perfil_form.telefono_habitacion.label }}</label>
+                                {{ perfil_form.telefono_habitacion }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ perfil_form.telefono_alternativo.label }}</label>
+                                {{ perfil_form.telefono_alternativo }}
+                            </div>
+                            <div class="col-12">
+                                <hr style="border-color: var(--dark-4); margin: 0.5rem 0;">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label required-dot">{{ perfil_form.direccion.label }}</label>
+                                {{ perfil_form.direccion }}
+                                {% if perfil_form.direccion.errors %}<ul class="errorlist">{% for e in perfil_form.direccion.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.barrio.label|default:"Colonia" }}</label>
+                                {{ perfil_form.barrio }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">{{ perfil_form.ciudad.label }}</label>
+                                {{ perfil_form.ciudad }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">{{ perfil_form.estado.label }}</label>
+                                {{ perfil_form.estado }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">{{ perfil_form.pais.label }}</label>
+                                {{ perfil_form.pais }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">{{ perfil_form.codigo_postal.label }}</label>
+                                {{ perfil_form.codigo_postal }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos Profesionales -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-briefcase-fill"></i></div>
+                        <div>
+                            <h6>Datos Profesionales</h6>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">{{ perfil_form.ocupacion.label }}</label>
+                                {{ perfil_form.ocupacion }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ perfil_form.telefono_trabajo.label }}</label>
+                                {{ perfil_form.telefono_trabajo }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ perfil_form.email_trabajo.label }}</label>
+                                {{ perfil_form.email_trabajo }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motocicleta -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-fuel-pump-fill"></i></div>
+                        <div>
+                            <h6>Mi Motocicleta</h6>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label required-dot">{{ perfil_form.marca_moto.label }}</label>
+                                {{ perfil_form.marca_moto }}
+                                {% if perfil_form.marca_moto.errors %}<ul class="errorlist">{% for e in perfil_form.marca_moto.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label required-dot">{{ perfil_form.modelo_moto.label }}</label>
+                                {{ perfil_form.modelo_moto }}
+                                {% if perfil_form.modelo_moto.errors %}<ul class="errorlist">{% for e in perfil_form.modelo_moto.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">{{ perfil_form.anio_moto.label }}</label>
+                                {{ perfil_form.anio_moto }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ perfil_form.color_moto.label }}</label>
+                                {{ perfil_form.color_moto }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label required-dot">{{ perfil_form.placas.label }}</label>
+                                {{ perfil_form.placas }}
+                                {% if perfil_form.placas.errors %}<ul class="errorlist">{% for e in perfil_form.placas.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ perfil_form.numero_serie.label }}</label>
+                                {{ perfil_form.numero_serie }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos Médicos -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-hospital-fill"></i></div>
+                        <div>
+                            <h6>Datos Médicos</h6>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Información crítica para emergencias</span>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label required-dot">{{ perfil_form.tipo_sangre.label }}</label>
+                                {{ perfil_form.tipo_sangre }}
+                                {% if perfil_form.tipo_sangre.errors %}<ul class="errorlist">{% for e in perfil_form.tipo_sangre.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">{{ perfil_form.seguro_medico.label }}</label>
+                                {{ perfil_form.seguro_medico }}
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">{{ perfil_form.alergias.label }}</label>
+                                {{ perfil_form.alergias }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.enfermedades_cronicas.label }}</label>
+                                {{ perfil_form.enfermedades_cronicas }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.medicamentos.label }}</label>
+                                {{ perfil_form.medicamentos }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contacto de Emergencia -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-telephone-fill"></i></div>
+                        <div>
+                            <h6>Contacto de Emergencia</h6>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label required-dot">{{ perfil_form.contacto_emergencia_nombre.label }}</label>
+                                {{ perfil_form.contacto_emergencia_nombre }}
+                                {% if perfil_form.contacto_emergencia_nombre.errors %}<ul class="errorlist">{% for e in perfil_form.contacto_emergencia_nombre.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label required-dot">{{ perfil_form.contacto_emergencia_telefono.label }}</label>
+                                {{ perfil_form.contacto_emergencia_telefono }}
+                                {% if perfil_form.contacto_emergencia_telefono.errors %}<ul class="errorlist">{% for e in perfil_form.contacto_emergencia_telefono.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">{{ perfil_form.contacto_emergencia_parentesco.label }}</label>
+                                {{ perfil_form.contacto_emergencia_parentesco }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.contacto_emergencia_direccion.label }}</label>
+                                {{ perfil_form.contacto_emergencia_direccion }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.contacto_emergencia_barrio.label }}</label>
+                                {{ perfil_form.contacto_emergencia_barrio }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.contacto_emergencia_ciudad.label }}</label>
+                                {{ perfil_form.contacto_emergencia_ciudad }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.contacto_emergencia_pais.label }}</label>
+                                {{ perfil_form.contacto_emergencia_pais }}
+                            </div>
+                            <div class="col-12">
+                                <hr style="border-color: var(--dark-4); margin: 0.5rem 0;">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.contacto_emergencia2_nombre.label }}</label>
+                                {{ perfil_form.contacto_emergencia2_nombre }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.contacto_emergencia2_telefono.label }}</label>
+                                {{ perfil_form.contacto_emergencia2_telefono }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documentos y Aspectos Legales -->
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="section-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+                        <div>
+                            <h6>Documentos y Aspectos Legales</h6>
+                        </div>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.documentos_vehiculo.label }}</label>
+                                {{ perfil_form.documentos_vehiculo }}
+                                <div class="form-text text-muted">PDF, JPG, PNG (Tarjeta, SOAT, etc.)</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ perfil_form.foto_identificacion.label }}</label>
+                                {{ perfil_form.foto_identificacion }}
+                                <div class="form-text text-muted">Identificación oficial</div>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <div class="form-check mb-2">
+                                    {{ perfil_form.acepto_liberacion_responsabilidad }}
+                                    <label class="form-check-label text-light required-dot" for="{{ perfil_form.acepto_liberacion_responsabilidad.id_for_label }}">
+                                        {{ perfil_form.acepto_liberacion_responsabilidad.label }}
+                                    </label>
+                                    {% if perfil_form.acepto_liberacion_responsabilidad.errors %}<ul class="errorlist">{% for e in perfil_form.acepto_liberacion_responsabilidad.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                                </div>
+                                <div class="form-check mb-2">
+                                    {{ perfil_form.acepto_tratamiento_datos }}
+                                    <label class="form-check-label text-light required-dot" for="{{ perfil_form.acepto_tratamiento_datos.id_for_label }}">
+                                        {{ perfil_form.acepto_tratamiento_datos.label }}
+                                    </label>
+                                    {% if perfil_form.acepto_tratamiento_datos.errors %}<ul class="errorlist">{% for e in perfil_form.acepto_tratamiento_datos.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                                </div>
+                                <div class="form-check mb-3">
+                                    {{ perfil_form.acepto_permiso_fotografias }}
+                                    <label class="form-check-label text-light required-dot" for="{{ perfil_form.acepto_permiso_fotografias.id_for_label }}">
+                                        {{ perfil_form.acepto_permiso_fotografias.label }}
+                                    </label>
+                                    {% if perfil_form.acepto_permiso_fotografias.errors %}<ul class="errorlist">{% for e in perfil_form.acepto_permiso_fotografias.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">{{ perfil_form.firma_conformidad.label }}</label>
+                                {{ perfil_form.firma_conformidad }}
+                                <div class="form-text text-muted">Al escribir tu nombre, confirmas la inscripción legalmente.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── Sidebar ── -->
+            <div class="col-lg-4">
+                <div style="position: sticky; top: 80px;">
+
+                    <!-- Membresía (admin only) -->
+                    {% if perfil_form.numero_socio %}
+                    <div class="form-section-card mb-4">
+                        <div class="form-section-header">
+                            <div class="section-icon"><i class="bi bi-award-fill"></i></div>
+                            <div><h6>Membresía</h6></div>
+                        </div>
+                        <div class="form-section-body">
+                            <div class="mb-3">
+                                <label class="form-label">{{ perfil_form.numero_socio.label }}</label>
+                                {{ perfil_form.numero_socio }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">{{ perfil_form.categoria.label }}</label>
+                                {{ perfil_form.categoria }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">{{ perfil_form.estado_membresia.label }}</label>
+                                {{ perfil_form.estado_membresia }}
+                            </div>
+                            <div class="form-check">
+                                {{ perfil_form.cuota_pagada }}
+                                <label class="form-check-label" for="{{ perfil_form.cuota_pagada.id_for_label }}" style="color: #BBB; font-size: 0.88rem;">
+                                    {{ perfil_form.cuota_pagada.label }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Información QR -->
+                    <div class="form-section-card mb-4">
+                        <div class="form-section-header">
+                            <div class="section-icon"><i class="bi bi-qr-code"></i></div>
+                            <div><h6>Código QR</h6></div>
+                        </div>
+                        <div class="form-section-body text-center">
+                            {% if perfil_form.instance.codigo_qr %}
+                                <div style="background: white; padding: 10px; border-radius: 8px; display: inline-block;">
+                                    <img src="{{ perfil_form.instance.codigo_qr.url }}" width="120" alt="QR">
+                                </div>
+                                <a href="{% url 'imprimir_qr' perfil_form.instance.usuario.pk %}" target="_blank" class="btn btn-sm btn-outline-gold mt-3 w-100">
+                                    <i class="bi bi-printer me-2"></i>Imprimir Sticker QR
+                                </a>
+                            {% else %}
+                                <i class="bi bi-qr-code" style="font-size: 3rem; color: var(--gold); opacity: 0.5;"></i>
+                                <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.7rem; line-height: 1.5;">
+                                    El código QR de emergencia se generará automáticamente al guardar el perfil.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Acciones -->
+                    <div class="form-section-card">
+                        <div class="form-section-body">
+                            <button type="submit" class="btn-submit-form w-100 mb-3" id="btnGuardar">
+                                <i class="bi bi-check-circle-fill me-2"></i>Guardar Perfil
+                            </button>
+                            <a href="{% url 'cambiar_password' %}" class="btn btn-outline-light mb-3 w-100" style="font-size: 0.9rem; border-color: var(--dark-4);">
+                                <i class="bi bi-shield-lock-fill me-2"></i>Cambiar Contraseña
+                            </a>
+                            <a href="{% url 'dashboard' %}" class="btn-outline-gold btn w-100" style="font-size: 0.9rem;">
+                                <i class="bi bi-x-circle me-2"></i>Cancelar
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('perfilForm').addEventListener('submit', function() {
+        const btn = document.getElementById('btnGuardar');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

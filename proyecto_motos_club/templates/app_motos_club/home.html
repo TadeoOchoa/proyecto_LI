@@ -1,0 +1,374 @@
+{% extends 'app_motos_club/base.html' %}
+{% load static %}
+{% block title %}Inicio — Rocky Point Riders{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Hero ── */
+    .hero {
+        min-height: 92vh;
+        background:
+            linear-gradient(180deg, rgba(13,13,13,0.85) 0%, rgba(13,13,13,0.6) 50%, rgba(13,13,13,0.95) 100%),
+            radial-gradient(ellipse at 50% 50%, #1a0d00 0%, #0D0D0D 70%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 5rem 1.5rem 3rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 40px,
+            rgba(231,75,14,0.02) 40px,
+            rgba(231,75,14,0.02) 41px
+        );
+    }
+
+    .hero-badge {
+        display: inline-block;
+        background: rgba(231,75,14,0.15);
+        border: 1px solid rgba(231,75,14,0.4);
+        color: var(--gold-light);
+        padding: 0.4rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.82rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+        font-family: 'OldeEnglish', 'Pirata One', 'Old English Text MT', 'Old English', serif;
+        font-size: clamp(2.5rem, 7vw, 5.5rem);
+        font-weight: 900;
+        line-height: 1.1;
+        color: var(--white);
+        text-shadow: 0 4px 30px rgba(0,0,0,0.8);
+    }
+
+    .hero-title span {
+        color: var(--gold);
+        text-shadow: 0 0 40px rgba(231,75,14,0.5);
+    }
+
+    .hero-subtitle {
+        font-size: clamp(1rem, 2.5vw, 1.4rem);
+        color: #AAAAAA;
+        max-width: 600px;
+        line-height: 1.7;
+        margin: 1.5rem auto 2.5rem;
+    }
+
+    .hero-divider {
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        margin: 1.5rem auto;
+    }
+
+    .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        flex-wrap: wrap;
+        margin-top: 3rem;
+    }
+
+    .stat-item { text-align: center; }
+    .stat-number {
+        font-family: 'OldeEnglish', 'Pirata One', 'Old English Text MT', 'Old English', serif;
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--gold);
+        display: block;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── Sección Sobre el Club ── */
+    .about-section {
+        background: var(--dark-2);
+        padding: 5rem 0;
+        position: relative;
+    }
+
+    .about-card {
+        background: var(--dark-3);
+        border: 1px solid var(--dark-4);
+        border-radius: 16px;
+        padding: 2rem;
+        height: 100%;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .about-card:hover {
+        border-color: var(--gold-dark);
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(201,168,76,0.12);
+    }
+
+    .about-icon {
+        font-size: 2.5rem;
+        display: block;
+        margin-bottom: 1rem;
+    }
+
+    /* ── Eventos ── */
+    .events-section { padding: 5rem 0; }
+
+    .event-card {
+        background: var(--dark-3);
+        border: 1px solid var(--dark-4);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .event-card:hover {
+        border-color: var(--gold-dark);
+        box-shadow: 0 12px 30px rgba(201,168,76,0.15);
+        transform: translateY(-4px);
+    }
+
+    .event-date-badge {
+        background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+        color: var(--dark);
+        font-weight: 900;
+        font-family: 'OldeEnglish', 'Pirata One', serif;
+        text-align: center;
+        padding: 1rem;
+        min-width: 70px;
+    }
+
+    .event-date-badge .day { font-size: 1.8rem; line-height: 1; }
+    .event-date-badge .month { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+
+    .event-tipo-badge {
+        font-size: 0.72rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 50px;
+        font-weight: 600;
+        background: rgba(201,168,76,0.15);
+        color: var(--gold-light);
+        border: 1px solid rgba(201,168,76,0.3);
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+        background:
+            linear-gradient(135deg, rgba(139,105,20,0.2) 0%, rgba(13,13,13,1) 100%);
+        border-top: 1px solid var(--gold-dark);
+        border-bottom: 1px solid var(--gold-dark);
+        padding: 5rem 0;
+        text-align: center;
+    }
+
+    .scroll-indicator {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: bounce 2s infinite;
+        color: var(--gold);
+        font-size: 1.5rem;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-10px); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════ HERO ══ -->
+<section class="hero">
+    <div class="hero-logo mb-4">
+        <img src="{% static 'img/logo.png' %}" alt="Logo Rocky Point Riders" style="max-height: 250px; filter: drop-shadow(0 0 40px rgba(231, 75, 14, 0.5));">
+    </div>
+
+    <h2 class="hero-title">
+        <span>Somos La Mancha Naranja</span>
+    </h2>
+
+    <div class="hero-divider"></div>
+
+    <p class="hero-subtitle">
+        Hermandad, caminos y libertad. Más de una década uniendo
+        motociclistas del corazón de Sonora bajo un mismo parche.
+    </p>
+
+    <div class="d-flex gap-3 flex-wrap justify-content-center">
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn-gold btn px-4 py-2">
+                <i class="bi bi-speedometer2 me-2"></i>Ir al Dashboard
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn-gold btn px-4 py-2">
+                <i class="bi bi-lock-fill me-2"></i>Área de Socios
+            </a>
+        {% endif %}
+        <a href="#eventos" class="btn-outline-gold btn px-4 py-2">
+            <i class="bi bi-calendar-event me-2"></i>Próximos Eventos
+        </a>
+    </div>
+
+    <div class="hero-stats">
+        <div class="stat-item">
+            <span class="stat-number">{{ total_socios }}</span>
+            <span class="stat-label">Socios Activos</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ proximos_eventos.count }}</span>
+            <span class="stat-label">Próximos Eventos</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">10+</span>
+            <span class="stat-label">Años de Hermandad</span>
+        </div>
+    </div>
+
+    <div class="scroll-indicator">
+        <i class="bi bi-chevron-double-down"></i>
+    </div>
+</section>
+
+<!-- ══════════════════════════════ SOBRE EL CLUB ══ -->
+<section class="about-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title d-inline-block">Sobre el Club</h2>
+            <p class="mt-3" style="color: var(--text-muted); max-width: 600px; margin: 1rem auto 0;">
+                Somos más que un club. Somos una familia de hermanos de dos ruedas, unidos por la pasión de la carretera.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="about-card">
+                    <span class="about-icon"><i class="bi bi-shield-fill" style="color: var(--gold);"></i></span>
+                    <h5 style="color: var(--gold); font-family: 'OldeEnglish', 'Pirata One', serif;">Hermandad</h5>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">
+                        Fundados en Cd. Obregón con el compromiso de la lealtad, el respeto y la solidaridad entre todos los integrantes.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card">
+                    <span class="about-icon"><i class="bi bi-speedometer2" style="color: var(--gold);"></i></span>
+                    <h5 style="color: var(--gold); font-family: 'OldeEnglish', 'Pirata One', serif;">Rodadas</h5>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">
+                        Organizamos rodadas mensuales por las rutas más emblemáticas de Sonora y el norte de México, con seguridad y compañerismo.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card">
+                    <span class="about-icon"><i class="bi bi-heart-fill" style="color: var(--gold);"></i></span>
+                    <h5 style="color: var(--gold); font-family: 'OldeEnglish', 'Pirata One', serif;">Comunidad</h5>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">
+                        Participamos activamente en eventos de beneficencia y ayuda social, porque ser motociclista también es dar a la comunidad.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════ EVENTOS ══ -->
+<section class="events-section" id="eventos">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title d-inline-block">Próximos Eventos</h2>
+        </div>
+
+        {% if proximos_eventos %}
+        <div class="row g-4">
+            {% for evento in proximos_eventos %}
+            <div class="col-md-6 col-lg-4">
+                <div class="event-card h-100">
+                    <div class="d-flex">
+                        <div class="event-date-badge d-flex flex-column justify-content-center">
+                            <div class="day">{{ evento.fecha|date:"d" }}</div>
+                            <div class="month">{{ evento.fecha|date:"M" }}</div>
+                        </div>
+                        <div class="p-3 flex-grow-1">
+                            <span class="event-tipo-badge mb-2 d-inline-block">
+                                <i class="bi bi-tag-fill me-1"></i>{{ evento.get_tipo_display }}
+                            </span>
+                            <h6 style="color: var(--white); font-weight: 700; margin-bottom: 0.3rem;">
+                                {{ evento.titulo }}
+                            </h6>
+                            <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.5rem;">
+                                <i class="bi bi-geo-alt me-1" style="color: var(--gold);"></i>{{ evento.lugar }}
+                            </p>
+                            <p style="color: #888; font-size: 0.8rem; margin: 0;">
+                                <i class="bi bi-clock me-1"></i>{{ evento.fecha|date:"H:i" }} hrs
+                            </p>
+                        </div>
+                    </div>
+                    {% if evento.descripcion %}
+                    <div class="px-3 pb-3">
+                        <p style="color: #777; font-size: 0.82rem; margin: 0; border-top: 1px solid #333; padding-top: 0.75rem;">
+                            {{ evento.descripcion|truncatechars:100 }}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-calendar-x" style="font-size: 3rem; color: var(--text-muted);"></i>
+            <p class="mt-3" style="color: var(--text-muted);">No hay eventos próximos por el momento.</p>
+            {% if user.is_staff %}
+            <a href="{% url 'crear_evento' %}" class="btn-gold btn mt-2">
+                <i class="bi bi-plus-circle me-2"></i>Agregar Evento
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ══════════════════════════════ CTA ══ -->
+{% if not user.is_authenticated %}
+<section class="cta-section">
+    <div class="container">
+        <h2 class="section-title d-inline-block mb-4">¿Eres Socio?</h2>
+        <p style="color: #AAAAAA; max-width: 500px; margin: 0 auto 2rem;">
+            Inicia sesión para acceder a tu ficha médica con QR, tu perfil y la lista de hermanos del club.
+        </p>
+        <a href="{% url 'login' %}" class="btn-gold btn px-5 py-3" style="font-size: 1.1rem;">
+            <i class="bi bi-lock-fill me-2"></i>Área de Socios
+        </a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+</script>
+{% endblock %}

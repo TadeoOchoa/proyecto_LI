@@ -1,0 +1,223 @@
+{% extends 'app_motos_club/base.html' %}
+{% block title %}Iniciar Sesión — Rocky Point Riders MC{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+            radial-gradient(ellipse at 30% 50%, rgba(139,105,20,0.15) 0%, transparent 60%),
+            radial-gradient(ellipse at 70% 50%, rgba(139,105,20,0.08) 0%, transparent 60%),
+            var(--dark);
+        padding: 2rem 1rem;
+    }
+
+    .login-card {
+        background: var(--dark-2);
+        border: 1px solid var(--dark-4);
+        border-radius: 20px;
+        overflow: hidden;
+        width: 100%;
+        max-width: 440px;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    }
+
+    .login-header {
+        background: linear-gradient(135deg, var(--dark-3) 0%, rgba(139,105,20,0.2) 100%);
+        border-bottom: 2px solid var(--gold-dark);
+        padding: 2.5rem 2rem 2rem;
+        text-align: center;
+    }
+
+    .login-skull {
+        font-size: 3.5rem;
+        display: block;
+        margin-bottom: 0.5rem;
+        filter: drop-shadow(0 0 20px rgba(201,168,76,0.4));
+    }
+
+    .login-title {
+        font-family: 'OldeEnglish', 'Pirata One', serif;
+        font-weight: 900;
+        font-size: 1.6rem;
+        color: var(--gold);
+        margin: 0;
+    }
+
+    .login-subtitle {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin-top: 0.3rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .login-body {
+        padding: 2rem;
+    }
+
+    .btn-login {
+        background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+        color: var(--dark);
+        font-weight: 800;
+        border: none;
+        border-radius: 10px;
+        padding: 0.85rem;
+        font-size: 1rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-login:hover {
+        background: linear-gradient(135deg, var(--gold), var(--gold-light));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(201,168,76,0.45);
+    }
+
+    .input-group-rpr {
+        position: relative;
+    }
+
+    .input-group-rpr .bi {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gold);
+        z-index: 5;
+        font-size: 1rem;
+    }
+
+    .input-group-rpr input {
+        padding-left: 2.8rem !important;
+    }
+
+    .form-control::placeholder { color: #555 !important; }
+
+    .divider-gold {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+
+    .divider-gold::before, .divider-gold::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--dark-4);
+    }
+
+    .divider-gold span {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .login-footer {
+        padding: 1rem 2rem 1.5rem;
+        text-align: center;
+        border-top: 1px solid var(--dark-4);
+        background: rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="login-card">
+
+        <!-- Header -->
+        <div class="login-header">
+            <i class="bi bi-shield-lock-fill login-skull" style="color: var(--gold);"></i>
+            <h1 class="login-title">Área de Socios</h1>
+            <p class="login-subtitle">Rocky Point Riders</p>
+        </div>
+
+        <!-- Body -->
+        <div class="login-body">
+            <form method="POST" id="loginForm" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label for="id_username_login" class="form-label">
+                        <i class="bi bi-person me-1" style="color: var(--gold);"></i>Usuario
+                    </label>
+                    <div class="input-group-rpr">
+                        <i class="bi bi-person-fill"></i>
+                        {{ form.username }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_password_login" class="form-label">
+                        <i class="bi bi-lock me-1" style="color: var(--gold);"></i>Contraseña
+                    </label>
+                    <div class="input-group-rpr" style="position: relative;">
+                        <i class="bi bi-lock-fill"></i>
+                        {{ form.password }}
+                        <button type="button" onclick="togglePassword()" id="btnTogglePwd"
+                            style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; z-index: 5;">
+                            <i class="bi bi-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="btnLogin">
+                    <i class="bi bi-unlock-fill me-2"></i>Ingresar al Club
+                </button>
+            </form>
+
+            {% if form.errors or messages %}
+            <div class="mt-3">
+                {% for message in messages %}
+                <div class="alert alert-rpr alert-{{ message.tags }} py-2 mt-2" style="font-size: 0.88rem;">
+                    <i class="bi bi-exclamation-triangle me-1"></i>{{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="divider-gold mt-4"><span>Acceso Rápido</span></div>
+
+            <a href="{% url 'home' %}" style="color: var(--text-muted); font-size: 0.85rem; text-decoration: none; display: block; text-align: center;">
+                <i class="bi bi-arrow-left me-1"></i>Volver al Inicio
+            </a>
+        </div>
+
+        <div class="login-footer">
+            <p style="color: var(--text-muted); font-size: 0.78rem; margin: 0;">
+                <i class="bi bi-shield-lock me-1" style="color: var(--gold);"></i>
+                Acceso restringido a socios del club
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePassword() {
+        const pwdInput = document.getElementById('id_password_login');
+        const icon = document.getElementById('eyeIcon');
+        if (pwdInput.type === 'password') {
+            pwdInput.type = 'text';
+            icon.className = 'bi bi-eye-slash';
+        } else {
+            pwdInput.type = 'password';
+            icon.className = 'bi bi-eye';
+        }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function() {
+        const btn = document.getElementById('btnLogin');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verificando...';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

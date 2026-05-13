@@ -1,0 +1,420 @@
+{% extends 'app_motos_club/base.html' %}
+{% block title %}Panel Administrativo — Rocky Point Riders{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, rgba(139,105,20,0.25) 0%, var(--dark-2) 100%);
+        border-bottom: 2px solid var(--gold);
+        padding: 2rem 0;
+    }
+
+    .kpi-card {
+        background: var(--dark-3);
+        border-radius: 14px;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+    }
+    .kpi-gold::before { background: linear-gradient(90deg, var(--gold-dark), var(--gold)); }
+    .kpi-green::before { background: linear-gradient(90deg, #1a5c2e, #27AE60); }
+    .kpi-red::before   { background: linear-gradient(90deg, #5c1a1a, #C0392B); }
+    .kpi-blue::before  { background: linear-gradient(90deg, #1a2a5c, #2980B9); }
+
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+
+    .kpi-icon { font-size: 2.2rem; opacity: 0.7; margin-bottom: 0.5rem; }
+    .kpi-value { font-family: 'OldeEnglish', 'Pirata One', serif; font-size: 2rem; font-weight: 900; color: var(--white); }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .admin-table {
+        background: var(--dark-3);
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--dark-4);
+    }
+
+    .admin-table table {
+        width: 100%;
+        margin: 0;
+    }
+
+    .admin-table thead th {
+        background: var(--dark-4);
+        color: var(--gold);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 1rem 1.2rem;
+        font-weight: 700;
+        border: none;
+        white-space: nowrap;
+    }
+
+    .admin-table tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        transition: background 0.2s;
+    }
+
+    .admin-table tbody tr:hover { background: rgba(201,168,76,0.05); }
+    .admin-table tbody tr:last-child { border-bottom: none; }
+
+    .admin-table td {
+        padding: 0.9rem 1.2rem;
+        vertical-align: middle;
+        font-size: 0.88rem;
+        color: var(--white);
+        border: none;
+    }
+
+    .socio-mini {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .mini-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 2px solid var(--gold-dark);
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .mini-avatar-placeholder {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 2px solid var(--gold-dark);
+        background: var(--dark-4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-family: 'OldeEnglish', 'Pirata One', serif;
+        color: var(--gold);
+        flex-shrink: 0;
+    }
+
+    .mini-name { font-weight: 600; font-size: 0.88rem; }
+    .mini-user { font-size: 0.74rem; color: var(--text-muted); }
+
+    .status-pill {
+        font-size: 0.72rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 50px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-activo    { background: rgba(39,174,96,0.15); color: #2ECC71; border: 1px solid rgba(39,174,96,0.3); }
+    .status-inactivo  { background: rgba(192,57,43,0.15); color: #E74C3C; border: 1px solid rgba(192,57,43,0.3); }
+    .status-suspendido{ background: rgba(243,156,18,0.15); color: #F39C12; border: 1px solid rgba(243,156,18,0.3); }
+
+    .table-actions { display: flex; gap: 0.4rem; }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        border: 1px solid;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-action-edit  { border-color: #2980B9; color: #5DADE2; background: rgba(41,128,185,0.1); }
+    .btn-action-del   { border-color: #C0392B; color: #E74C3C; background: rgba(192,57,43,0.1); }
+    .btn-action-view  { border-color: var(--gold-dark); color: var(--gold); background: rgba(201,168,76,0.1); }
+
+    .btn-action:hover { transform: scale(1.1); }
+    .btn-action-edit:hover  { background: rgba(41,128,185,0.25); color: #5DADE2; }
+    .btn-action-del:hover   { background: rgba(192,57,43,0.25); color: #E74C3C; }
+    .btn-action-view:hover  { background: rgba(201,168,76,0.25); color: var(--gold); }
+
+    .cuota-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+    }
+    .cuota-ok  { background: rgba(39,174,96,0.2); color: #2ECC71; }
+    .cuota-no  { background: rgba(192,57,43,0.2); color: #E74C3C; }
+
+    .section-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .table-search {
+        background: var(--dark-3);
+        border: 1px solid var(--dark-4);
+        border-radius: 8px;
+        padding: 0.4rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 280px;
+    }
+    .table-search input {
+        background: none;
+        border: none;
+        color: var(--white);
+        outline: none;
+        font-size: 0.85rem;
+        width: 100%;
+    }
+    .table-search input::placeholder { color: #555; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 style="font-family: 'OldeEnglish', 'Pirata One', serif; color: var(--gold); font-size: 1.8rem; margin: 0;">
+                    <i class="bi bi-shield-check me-2"></i>Panel de Administración
+                </h1>
+                <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0.2rem 0 0;">
+                    Rocky Point Riders — Control total del club
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'crear_evento' %}" class="btn-outline-gold btn px-4 py-2 me-2">
+                    <i class="bi bi-calendar-plus-fill me-2"></i>Nuevo Evento
+                </a>
+                <a href="{% url 'alta_usuario' %}" class="btn-gold btn px-4 py-2">
+                    <i class="bi bi-person-plus-fill me-2"></i>Nuevo Socio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-gold">
+                <div class="kpi-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="kpi-value">{{ socios.count }}</div>
+                <div class="kpi-label">Total Socios</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-green">
+                <div class="kpi-icon"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="kpi-value">{{ total_activos }}</div>
+                <div class="kpi-label">Activos</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-red">
+                <div class="kpi-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                <div class="kpi-value">{{ cuotas_pendientes }}</div>
+                <div class="kpi-label">Cuotas Pendientes</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card kpi-blue">
+                <div class="kpi-icon"><i class="bi bi-dash-circle-fill"></i></div>
+                <div class="kpi-value">{{ total_inactivos }}</div>
+                <div class="kpi-label">Inactivos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Socios -->
+    <div class="section-toolbar">
+        <h5 style="color: var(--gold); font-family: 'OldeEnglish', 'Pirata One', serif; margin: 0;">
+            <i class="bi bi-table me-2"></i>Registro de Socios
+        </h5>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="table-search">
+                <i class="bi bi-search" style="color: var(--gold);"></i>
+                <input type="text" id="adminSearch" placeholder="Buscar...">
+            </div>
+            <a href="{% url 'alta_usuario' %}" class="btn-gold btn btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>Alta
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-table">
+        <div style="overflow-x: auto;">
+            <table id="adminTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Socio</th>
+                        <th>Categoría</th>
+                        <th>Motocicleta</th>
+                        <th>Placas</th>
+                        <th>Estado</th>
+                        <th>Cuota</th>
+                        <th>Ingreso</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for socio in socios %}
+                    <tr class="admin-row"
+                        data-nombre="{{ socio.get_nombre_completo|lower }}"
+                        data-moto="{{ socio.marca_moto|lower }}"
+                        data-placas="{{ socio.placas|lower }}">
+                        <td style="color: var(--gold); font-weight: 700; font-size: 0.8rem;">
+                            {{ socio.numero_socio|default:"—" }}
+                        </td>
+                        <td>
+                            <div class="socio-mini">
+                                {% if socio.foto %}
+                                <img src="{{ socio.foto.url }}" class="mini-avatar" alt="">
+                                {% else %}
+                                <div class="mini-avatar-placeholder">
+                                    {{ socio.usuario.first_name|first|upper }}{{ socio.usuario.last_name|first|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="mini-name">{{ socio.get_nombre_completo }}</div>
+                                    <div class="mini-user">@{{ socio.usuario.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-cat cat-{{ socio.categoria }} badge-cat">
+                                {{ socio.get_categoria_display }}
+                            </span>
+                        </td>
+                        <td>{{ socio.marca_moto }} {{ socio.modelo_moto }}</td>
+                        <td style="font-family: monospace; letter-spacing: 1px;">{{ socio.placas }}</td>
+                        <td>
+                            <span class="status-pill status-{{ socio.estado_membresia }}">
+                                {{ socio.get_estado_membresia_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if socio.cuota_pagada %}
+                            <span class="cuota-badge cuota-ok"><i class="bi bi-check-circle me-1"></i>Pagada</span>
+                            {% else %}
+                            <span class="cuota-badge cuota-no"><i class="bi bi-x-circle me-1"></i>Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 0.8rem;">
+                            {{ socio.fecha_ingreso|date:"d/m/Y" }}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'ficha_emergencia' socio.usuario.pk %}" target="_blank"
+                                   class="btn-action btn-action-view" title="Ver ficha médica">
+                                    <i class="bi bi-qr-code"></i>
+                                </a>
+                                <a href="{% url 'editar_usuario' socio.usuario.pk %}"
+                                   class="btn-action btn-action-edit" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'baja_usuario' socio.usuario.pk %}"
+                                   class="btn-action btn-action-del" title="Dar de baja">
+                                    <i class="bi bi-person-x"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4" style="color: var(--text-muted);">
+                            <i class="bi bi-people me-2"></i>No hay socios registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Gestión de Eventos -->
+    <div class="section-toolbar mt-5">
+        <h5 style="color: var(--gold); font-family: 'OldeEnglish', 'Pirata One', serif; margin: 0;">
+            <i class="bi bi-calendar-event me-2"></i>Control de Eventos
+        </h5>
+        <a href="{% url 'crear_evento' %}" class="btn-gold btn btn-sm">
+            <i class="bi bi-calendar-plus me-1"></i>Nuevo Evento
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for evento in eventos %}
+        <div class="col-md-6">
+            <div class="card-rpr p-3 h-100" style="border-top: 3px solid var(--gold);">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h6 class="mb-1" style="color: var(--white); font-weight: 700;">{{ evento.titulo }}</h6>
+                        <small style="color: var(--gold);"><i class="bi bi-calendar3 me-1"></i>{{ evento.fecha|date:"d/m/Y - H:i" }}</small>
+                    </div>
+                    <span class="badge {% if evento.activo %}bg-success{% else %}bg-secondary{% endif %}">
+                        {% if evento.activo %}Activo{% else %}Inactivo{% endif %}
+                    </span>
+                </div>
+                
+                <div class="participants-list mt-3">
+                    <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 0.5rem;">
+                        <i class="bi bi-people me-1"></i>Participantes ({{ evento.asistentes.count }})
+                    </p>
+                    <div style="max-height: 150px; overflow-y: auto; background: var(--dark-4); border-radius: 8px; padding: 0.5rem;">
+                        {% for participante in evento.asistentes.all %}
+                        <div class="d-flex align-items-center gap-2 mb-2 p-1 rounded" style="background: rgba(255,255,255,0.03);">
+                            {% if participante.foto %}
+                            <img src="{{ participante.foto.url }}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                            <div style="width: 20px; height: 20px; border-radius: 50%; background: var(--dark-2); color: var(--gold); font-size: 0.6rem; display: flex; align-items: center; justify-content: center;">
+                                {{ participante.usuario.username|first|upper }}
+                            </div>
+                            {% endif %}
+                            <span style="font-size: 0.8rem; color: var(--white);">{{ participante.get_nombre_completo }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-center py-2 mb-0" style="font-size: 0.75rem; color: #555;">Sin inscritos aún.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4 card-rpr">
+            <p style="color: var(--text-muted); margin: 0;">No hay eventos registrados.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('adminSearch').addEventListener('input', function() {
+        const q = this.value.toLowerCase().trim();
+        document.querySelectorAll('.admin-row').forEach(row => {
+            const nombre = row.dataset.nombre;
+            const moto = row.dataset.moto;
+            const placas = row.dataset.placas;
+            row.style.display = (!q || nombre.includes(q) || moto.includes(q) || placas.includes(q)) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}
